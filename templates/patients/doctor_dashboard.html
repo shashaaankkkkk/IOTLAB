@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block header_title %}Hospital Overview{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-title">Total Patients</div>
+        <div class="card-value">{{ total_patients }}</div>
+    </div>
+    <div class="card" style="{% if critical_patients > 0 %}border-left: 4px solid var(--critical);{% endif %}">
+        <div class="card-title">Critical Alerts</div>
+        <div class="card-value status-critical">{{ critical_patients }}</div>
+    </div>
+</div>
+
+{% if recent_patients %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 32px; border-top: 1px solid var(--border-color); padding-top: 24px;">
+    <h3 class="section-title" style="margin: 0;">Global Live ECG Monitor (Patient: {{ recent_patients.0.first_name }})</h3>
+    <button id="toggleDataBtn" class="btn" style="background-color: var(--warning); color: black;">
+        Switch to Mock Data
+    </button>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-title">Heart Rate (BPM)</div>
+        <div class="card-value" id="bpm-val">-- <span>bpm</span></div>
+    </div>
+    <div class="card">
+        <div class="card-title">Patient Status</div>
+        <div class="card-value status-{{ recent_patients.0.status|lower }}" id="status-val">{{ recent_patients.0.status }}</div>
+    </div>
+</div>
+
+<div class="chart-container" style="margin-top: 0px;">
+    <canvas id="ecgChart"></canvas>
+</div>
+<div class="chart-container" style="margin-top: 24px;">
+    <h3 class="section-title">Live Heart Rate Trend</h3>
+    <canvas id="bpmChart"></canvas>
+</div>
+<input type="hidden" id="current-patient-id" value="{{ recent_patients.0.id }}">
+{% endif %}
+
+<h3 class="section-title">Recent Patients</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for patient in recent_patients %}
+        <tr>
+            <td>{{ patient.first_name }} {{ patient.last_name }}</td>
+            <td>{{ patient.age }}</td>
+            <td><span class="status-{{ patient.status|lower }}">{{ patient.status }}</span></td>
+            <td><a href="{% url 'patient_detail' patient.id %}" class="btn">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No patients found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/ecg_chart.js' %}"></script>
+{% endblock %}

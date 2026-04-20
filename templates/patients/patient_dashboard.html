@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block header_title %}Live Monitoring: {% if patient %}{{ patient.first_name }} {{ patient.last_name }}{% else %}Unknown{% endif %}{% endblock %}
+
+{% block content %}
+{% if patient %}
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-title">Heart Rate (BPM)</div>
+        <div class="card-value" id="bpm-val">-- <span>bpm</span></div>
+    </div>
+    <div class="card">
+        <div class="card-title">Patient Status</div>
+        <div class="card-value status-{{ patient.status|lower }}" id="status-val">{{ patient.status }}</div>
+    </div>
+    <div class="card">
+        <div class="card-title">Patient ID</div>
+        <div class="card-value">#{{ patient.id }}</div>
+    </div>
+</div>
+
+<div class="chart-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 class="section-title" style="margin: 0;">Live ECG Graph</h3>
+        <button id="toggleDataBtn" class="btn" style="background-color: var(--warning); color: black;">
+            Switch to Mock Data
+        </button>
+    </div>
+    <canvas id="ecgChart"></canvas>
+</div>
+
+<div class="chart-container" style="margin-top: 24px;">
+    <h3 class="section-title">Live Heart Rate Trend</h3>
+    <canvas id="bpmChart"></canvas>
+</div>
+
+<!-- Hidden inputs for JS data -->
+<input type="hidden" id="current-patient-id" value="{{ patient.id }}">
+
+{% else %}
+<div class="card">
+    <p>No active monitoring sessions.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/ecg_chart.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block header_title %}All Patients{% endblock %}
+
+{% block content %}
+<table class="table" style="background: white; border-radius: 8px; box-shadow: var(--shadow-sm); overflow: hidden;">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Status</th>
+            <th>Joined</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in patients %}
+        <tr>
+            <td>#{{ p.id }}</td>
+            <td>{{ p.first_name }} {{ p.last_name }}</td>
+            <td>{{ p.age }}</td>
+            <td><span class="status-{{ p.status|lower }}">{{ p.status }}</span></td>
+            <td>{{ p.created_at|date:"M d, Y" }}</td>
+            <td><a href="{% url 'patient_detail' p.id %}" class="btn">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No patients found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
